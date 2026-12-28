@@ -1,0 +1,629 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kinestick.dev/schemas/kinestick.schema.json",
+  "title": "kinestick Rig Specification",
+  "description": "Declarative 2D articulated rig and keyframe animation spec compiled to deterministic SMIL SVG.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "bones"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable title used for SVG <title> and aria-label."
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional short description of the animation."
+    },
+    "viewbox": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 4,
+      "maxItems": 4,
+      "default": [0, 0, 240, 160],
+      "description": "SVG viewBox as [min_x, min_y, width, height] with width > 0 and height > 0."
+    },
+    "dur": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 60,
+      "default": 2.4,
+      "description": "Loop duration in seconds."
+    },
+    "samples": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 120,
+      "default": 24,
+      "description": "Number of evenly spaced sample intervals over [0, 1]."
+    },
+    "static_t": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.5,
+      "description": "Normalized time in [0, 1] rendered as the solid pose in prefers-reduced-motion fallback."
+    },
+    "floor_y": {
+      "type": ["number", "null"],
+      "default": 136,
+      "description": "Optional horizontal floor line y-coordinate in SVG user space (+y down). Set null to disable."
+    },
+    "floor_x": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [16, 224],
+      "description": "Horizontal [x1, x2] span of the rendered floor line."
+    },
+    "shadow": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Optional ground contact shadow ellipse rendered beneath the rig.",
+      "properties": {
+        "cx": { "type": "number", "description": "Horizontal center x coordinate." },
+        "y": { "type": "number", "description": "Vertical center y coordinate (defaults to floor_y)." },
+        "rx": { "type": "number", "exclusiveMinimum": 0, "default": 24 },
+        "ry": { "type": "number", "exclusiveMinimum": 0, "default": 3 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.55 }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Theme token hex overrides emitted as literal fallbacks before var(--ks-*, ...).",
+      "properties": {
+        "bg": { "$ref": "#/$defs/hexColor", "description": "Background fill color." },
+        "fg": { "$ref": "#/$defs/hexColor", "description": "Primary foreground/limb color." },
+        "dim": { "$ref": "#/$defs/hexColor", "description": "Secondary/far-layer color." },
+        "accent": { "$ref": "#/$defs/hexColor", "description": "Highlight/bolt/effector accent color." },
+        "muted": { "$ref": "#/$defs/hexColor", "description": "Muted structural/prop fill color." },
+        "floor": { "$ref": "#/$defs/hexColor", "description": "Ground/floor stroke color." }
+      }
+    },
+    "bones": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/bone" },
+      "description": "Rigid bones forming a tree/DAG. Root bones omit parent and specify origin."
+    },
+    "props": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/prop" },
+      "description": "Optional rigid props positioned in world space or attached to bones via prop_attach tracks."
+    },
+    "tracks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/track" },
+      "description": "Animation tracks driving FK angles/origins, 2-bone IK, FABRIK chains, end effectors, or props."
+    }
+  },
+  "$defs": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$",
+      "description": "Hex color string such as #EAECEF."
+    },
+    "vec2": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "2D coordinate [x, y] in SVG user space (+x right, +y down)."
+    },
+    "role": {
+      "type": "string",
+      "enum": ["fg", "dim", "accent", "muted", "bg", "floor"],
+      "description": "Semantic theme color role mapped to --ks-* CSS custom properties."
+    },
+    "easing": {
+      "type": "string",
+      "enum": ["linear", "ease_in", "ease_out", "ease_in_out", "smoothstep", "hold", "spline"],
+      "description": "Interpolation curve applied to the segment leading into a keyframe (spline = Catmull-Rom)."
+    },
+    "commonShapeProps": {
+      "type": "object",
+      "properties": {
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string", "description": "Explicit SVG fill override." },
+        "stroke": { "type": "string", "description": "Explicit SVG stroke override." },
+        "stroke_width": { "type": "number", "minimum": 0, "description": "Stroke width in SVG user units." },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1, "description": "Element opacity in [0, 1]." },
+        "class": { "type": "string", "description": "Optional extra CSS class names." },
+        "offset": { "$ref": "#/$defs/vec2", "description": "Local [dx, dy] translation offset." },
+        "rotate": { "type": "number", "description": "Local rotation offset in degrees." },
+        "flip_y": { "type": "boolean", "description": "Mirror local geometry across the bone x-axis." }
+      }
+    },
+    "shape": {
+      "description": "Rigid shape descriptor authored in local bone space (0, 0) -> (length, 0).",
+      "oneOf": [
+        { "$ref": "#/$defs/shapeStroke" },
+        { "$ref": "#/$defs/shapeCapsule" },
+        { "$ref": "#/$defs/shapeTapered" },
+        { "$ref": "#/$defs/shapeRect" },
+        { "$ref": "#/$defs/shapeTruss" },
+        { "$ref": "#/$defs/shapeCircle" },
+        { "$ref": "#/$defs/shapeWedge" },
+        { "$ref": "#/$defs/shapePolygon" },
+        { "$ref": "#/$defs/shapePath" },
+        { "$ref": "#/$defs/shapeGroup" }
+      ]
+    },
+    "shapeStroke": {
+      "allOf": [{ "$ref": "#/$defs/commonShapeProps" }],
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "stroke" },
+        "x0": { "type": "number", "default": 0 },
+        "y0": { "type": "number", "default": 0 },
+        "x1": { "type": "number", "description": "Defaults to bone length." },
+        "y1": { "type": "number", "default": 0 },
+        "width": { "type": "number", "exclusiveMinimum": 0, "default": 4.5 },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Rounded line segment primitive."
+    },
+    "shapeCapsule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "capsule" },
+        "width": { "type": "number", "exclusiveMinimum": 0, "default": 8 },
+        "pad": { "type": "number", "minimum": 0, "description": "End-cap extension past (0,0) and (L,0)." },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Rounded capsule spanning (0, 0) to (L, 0)."
+    },
+    "shapeTapered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "tapered" },
+        "w0": { "type": "number", "exclusiveMinimum": 0, "default": 9 },
+        "w1": { "type": "number", "exclusiveMinimum": 0, "default": 6 },
+        "bulge": { "type": "number", "default": 0 },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Smooth cubic-Bezier tapered link or limb with semicircular joint caps."
+    },
+    "shapeRect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "rect" },
+        "x": { "type": "number", "default": 0 },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0, "default": 8 },
+        "rx": { "type": "number", "minimum": 0, "default": 0 },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Axis-aligned rectangle in local bone space."
+    },
+    "shapeTruss": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "truss" },
+        "width": { "type": "number", "exclusiveMinimum": 0, "default": 10 },
+        "bays": { "type": "integer", "minimum": 1, "maximum": 16, "default": 3 },
+        "bolts": { "type": "boolean", "default": true },
+        "diagonals": { "type": "boolean", "default": true },
+        "bolt_r": { "type": "number", "exclusiveMinimum": 0, "default": 2.2 },
+        "bolt_role": { "$ref": "#/$defs/role" },
+        "strut_role": { "$ref": "#/$defs/role" },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0, "default": 1.8 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Mechanical truss beam with optional cross-bars and pivot bolt circles."
+    },
+    "shapeCircle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "circle" },
+        "cx": { "type": "number", "default": 0 },
+        "cy": { "type": "number", "default": 0 },
+        "r": { "type": "number", "exclusiveMinimum": 0, "default": 4 },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Circle primitive for joints, heads, bolts, or hubs."
+    },
+    "shapeWedge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "wedge" },
+        "x0": { "type": "number", "default": 0 },
+        "y0": { "type": "number", "default": 0 },
+        "length": { "type": "number", "exclusiveMinimum": 0, "description": "Cone reach along +x." },
+        "angle_deg": { "type": "number", "minimum": 1, "maximum": 80, "default": 25 },
+        "start_width": { "type": "number", "minimum": 0, "default": 0 },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Cone/wedge primitive for lamp beams, shades, or directional indicators."
+    },
+    "shapePolygon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "points"],
+      "properties": {
+        "type": { "const": "polygon" },
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "#/$defs/vec2" }
+        },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Closed polygon defined by at least 3 local [x, y] vertices."
+    },
+    "shapePath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "d"],
+      "properties": {
+        "type": { "const": "path" },
+        "d": { "type": "string", "minLength": 1, "description": "Raw SVG path d attribute." },
+        "stroke_only": { "type": "boolean", "default": false },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Custom SVG path element."
+    },
+    "shapeGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "children"],
+      "properties": {
+        "type": { "const": "group" },
+        "children": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/shape" }
+        },
+        "role": { "$ref": "#/$defs/role" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Layered group of child shapes rendered in order."
+    },
+    "endEffector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["open", "flat", "grip", "claw"],
+          "description": "Terminal attachment type."
+        },
+        "role": { "$ref": "#/$defs/role" },
+        "bolt_role": { "$ref": "#/$defs/role" },
+        "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 5, "default": 1.0 },
+        "open_angle_deg": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 65,
+          "default": 28,
+          "description": "Half opening angle in degrees for claw grippers."
+        }
+      },
+      "description": "Terminal attachment mounted at the bone's distal end (L, 0)."
+    },
+    "bone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "length"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Unique bone identifier." },
+        "parent": {
+          "type": ["string", "null"],
+          "default": null,
+          "description": "Optional parent bone id. Null or omitted for root bones."
+        },
+        "parent_attach": {
+          "type": "string",
+          "enum": ["tip", "origin"],
+          "default": "tip",
+          "description": "Whether this bone attaches to the parent's distal tip or proximal origin."
+        },
+        "length": { "type": "number", "minimum": 0, "description": "Segment length in SVG user units." },
+        "origin": {
+          "$ref": "#/$defs/vec2",
+          "description": "World [x, y] for root bones, or local offset relative to parent attachment."
+        },
+        "angle": { "type": "number", "default": 0, "description": "Rest angle in degrees (0=+x, 90=+y)." },
+        "angle_space": {
+          "type": "string",
+          "enum": ["world", "local"],
+          "default": "world",
+          "description": "Interpret angle as world-space or relative to parent bone angle."
+        },
+        "angle_limits": {
+          "type": ["array", "null"],
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Optional generic joint ROM [min_deg, max_deg] relative to parent (or world for root)."
+        },
+        "layer": { "type": "integer", "default": 0, "description": "Draw order (lower renders behind higher)." },
+        "flip_y": { "type": "boolean", "default": false, "description": "Mirror bone shape vertically." },
+        "clip_floor": { "type": "boolean", "default": false, "description": "Clip this bone's rendered visual above floor_y in world space (e.g. lamp light cones)." },
+        "mirror_of": { "type": "string", "minLength": 1, "description": "Copy properties from another bone id and default flip_y to its opposite." },
+        "shape": { "$ref": "#/$defs/shape" },
+        "end_effector": { "$ref": "#/$defs/endEffector" }
+      }
+    },
+    "prop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "shape"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "shape": { "$ref": "#/$defs/shape" },
+        "pos": { "$ref": "#/$defs/vec2", "description": "Default world [x, y] position." },
+        "angle": { "type": "number", "default": 0 },
+        "layer": { "type": "integer", "default": 5 },
+        "length": { "type": "number", "minimum": 0, "default": 0 }
+      }
+    },
+    "track": {
+      "oneOf": [
+        { "$ref": "#/$defs/trackFk" },
+        { "$ref": "#/$defs/trackIk2Bone" },
+        { "$ref": "#/$defs/trackFabrik" },
+        { "$ref": "#/$defs/trackEffectorState" },
+        { "$ref": "#/$defs/trackPropAttach" },
+        { "$ref": "#/$defs/trackFloorPin" }
+      ]
+    },
+    "trackFk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "bone", "keyframes"],
+      "properties": {
+        "type": { "const": "fk" },
+        "bone": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "enum": ["angle", "origin"], "default": "angle" },
+        "angle_space": {
+          "type": "string",
+          "enum": ["world", "local"],
+          "description": "Optional override to interpret FK angle keyframes in world or parent-relative local space."
+        },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0, "maximum": 1 },
+              "angle": { "type": "number" },
+              "pos": { "$ref": "#/$defs/vec2" },
+              "easing": { "$ref": "#/$defs/easing" }
+            }
+          }
+        }
+      },
+      "description": "Forward-kinematics keyframe track for bone world angle or root origin."
+    },
+    "trackIk2Bone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "bones", "keyframes"],
+      "properties": {
+        "type": { "const": "ik_2bone" },
+        "bones": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "bend_sign": { "type": "integer", "enum": [-1, 1], "default": 1 },
+        "soft_limit": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.985 },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t", "target"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0, "maximum": 1 },
+              "target": { "$ref": "#/$defs/vec2" },
+              "easing": { "$ref": "#/$defs/easing" }
+            }
+          }
+        }
+      },
+      "description": "Analytical 2-bone inverse kinematics track."
+    },
+    "trackFabrik": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "bones", "keyframes"],
+      "properties": {
+        "type": { "const": "fabrik" },
+        "bones": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 2
+        },
+        "anchor_root": { "type": "boolean", "default": true },
+        "respect_limits": { "type": "boolean", "default": false, "description": "Clamp solved FABRIK angles to each bone's angle_limits." },
+        "tol": { "type": "number", "exclusiveMinimum": 0, "default": 0.05 },
+        "max_iter": { "type": "integer", "minimum": 1, "maximum": 100, "default": 12 },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t", "target"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0, "maximum": 1 },
+              "target": { "$ref": "#/$defs/vec2" },
+              "easing": { "$ref": "#/$defs/easing" }
+            }
+          }
+        }
+      },
+      "description": "Multi-bone FABRIK inverse kinematics chain track."
+    },
+    "trackEffectorState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "bone", "keyframes"],
+      "properties": {
+        "type": { "const": "effector_state" },
+        "bone": { "type": "string", "minLength": 1 },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0, "maximum": 1 },
+              "state": { "type": "string", "enum": ["open", "flat", "grip", "claw"] },
+              "open_angle_deg": { "type": "number", "minimum": 2, "maximum": 65 },
+              "easing": { "$ref": "#/$defs/easing" }
+            }
+          }
+        }
+      },
+      "description": "Animates end-effector discrete state or claw jaw opening angle."
+    },
+    "trackFloorPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "bone", "contact_bones"],
+      "properties": {
+        "type": { "const": "floor_pin" },
+        "bone": { "type": "string", "minLength": 1, "description": "Root bone shifted vertically to keep contacts grounded." },
+        "contact_bones": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "clearance": { "type": "number", "default": 0.5 }
+      },
+      "description": "Automatically shifts a root bone vertically so the lowest contact bone rests flush on floor_y."
+    },
+    "trackPropAttach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "prop", "keyframes"],
+      "properties": {
+        "type": { "const": "prop_attach" },
+        "prop": { "type": "string", "minLength": 1 },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t", "attached"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0, "maximum": 1 },
+              "attached": { "type": "boolean" },
+              "bone": { "type": "string", "minLength": 1 },
+              "pos": { "$ref": "#/$defs/vec2" },
+              "angle": { "type": "number" },
+              "offset": { "$ref": "#/$defs/vec2" },
+              "inherit_rotation": { "type": "boolean", "default": true }
+            }
+          }
+        }
+      },
+      "description": "Attaches or releases a prop relative to a bone tip or world position."
+    }
+  }
+}

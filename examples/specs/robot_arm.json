@@ -1,0 +1,111 @@
+{
+  "name": "Planar Robot Arm Pick and Place",
+  "description": "3-link truss robotic arm with pivot bolts and claw gripper transferring a crate prop.",
+  "viewbox": [0, 0, 240, 160],
+  "dur": 4.0,
+  "samples": 24,
+  "static_t": 0.45,
+  "floor_y": 136,
+  "floor_x": [18, 222],
+  "style": {
+    "bg": "#11161D",
+    "fg": "#E6EDF3",
+    "dim": "#7D8590",
+    "accent": "#F59E0B",
+    "muted": "#2D3748",
+    "floor": "#334155"
+  },
+  "bones": [
+    {
+      "id": "base",
+      "length": 0,
+      "origin": [74, 136],
+      "layer": 0,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "rect", "x": -18, "y": -10, "width": 36, "height": 10, "rx": 2, "role": "muted", "stroke": "#7D8590", "stroke_width": 1.4 },
+          { "type": "circle", "cx": -12, "cy": -5, "r": 1.6, "role": "dim" },
+          { "type": "circle", "cx": 12, "cy": -5, "r": 1.6, "role": "dim" }
+        ]
+      }
+    },
+    {
+      "id": "link_1",
+      "length": 48,
+      "origin": [74, 126],
+      "angle": -62,
+      "layer": 1,
+      "shape": { "type": "truss", "width": 11, "bays": 3, "role": "fg", "strut_role": "dim", "bolt_role": "accent", "bolt_r": 2.4, "stroke_width": 1.6 }
+    },
+    {
+      "id": "link_2",
+      "parent": "link_1",
+      "length": 40,
+      "angle": -5,
+      "layer": 2,
+      "shape": { "type": "truss", "width": 9, "bays": 3, "role": "fg", "strut_role": "dim", "bolt_role": "accent", "bolt_r": 2.0, "stroke_width": 1.5 }
+    },
+    {
+      "id": "link_3",
+      "parent": "link_2",
+      "length": 22,
+      "angle": 55,
+      "layer": 3,
+      "shape": { "type": "truss", "width": 7, "bays": 2, "role": "fg", "strut_role": "dim", "bolt_role": "fg", "bolt_r": 1.6, "stroke_width": 1.4 },
+      "end_effector": { "type": "claw", "role": "accent", "bolt_role": "fg", "size": 0.95, "open_angle_deg": 32 }
+    }
+  ],
+  "props": [
+    {
+      "id": "crate",
+      "pos": [141.4, 125.7],
+      "angle": 83.4,
+      "layer": 4,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "rect", "x": -7, "y": -7, "width": 14, "height": 14, "rx": 1.5, "role": "accent", "opacity": 0.9 },
+          { "type": "stroke", "x0": -5, "y0": -5, "x1": 5, "y1": 5, "width": 1.2, "role": "bg" }
+        ]
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "fabrik",
+      "bones": ["link_1", "link_2", "link_3"],
+      "anchor_root": true,
+      "tol": 0.1,
+      "max_iter": 14,
+      "keyframes": [
+        { "t": 0.0, "target": [140, 114], "easing": "ease_in_out" },
+        { "t": 0.2, "target": [140, 114], "easing": "ease_in_out" },
+        { "t": 0.5, "target": [144, 72], "easing": "ease_in_out" },
+        { "t": 0.78, "target": [162, 114], "easing": "ease_in_out" },
+        { "t": 1.0, "target": [140, 114], "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "effector_state",
+      "bone": "link_3",
+      "keyframes": [
+        { "t": 0.0, "state": "claw", "open_angle_deg": 34 },
+        { "t": 0.16, "state": "claw", "open_angle_deg": 18, "easing": "ease_in_out" },
+        { "t": 0.72, "state": "claw", "open_angle_deg": 18 },
+        { "t": 0.84, "state": "claw", "open_angle_deg": 34, "easing": "ease_in_out" },
+        { "t": 1.0, "state": "claw", "open_angle_deg": 34 }
+      ]
+    },
+    {
+      "type": "prop_attach",
+      "prop": "crate",
+      "keyframes": [
+        { "t": 0.0, "attached": false, "pos": [141.4, 125.7], "angle": 83.4 },
+        { "t": 0.16, "attached": true, "bone": "link_3", "offset": [0, 0], "inherit_rotation": true, "angle": 0 },
+        { "t": 0.78, "attached": false, "pos": [170.0, 122.7], "angle": 47.4 },
+        { "t": 1.0, "attached": false, "pos": [141.4, 125.7], "angle": 83.4 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "name": "Greeting Wave",
+  "description": "Compact UI spot illustration of a friendly waving hand using an open end effector.",
+  "viewbox": [0, 0, 240, 160],
+  "dur": 1.8,
+  "samples": 20,
+  "static_t": 0.5,
+  "floor_y": 136,
+  "floor_x": [36, 204],
+  "style": {
+    "bg": "#14181F",
+    "fg": "#EAECEF",
+    "dim": "#6D7788",
+    "accent": "#38BDF8",
+    "muted": "#343B48",
+    "floor": "#2E3543"
+  },
+  "bones": [
+    {
+      "id": "hip",
+      "length": 36,
+      "origin": [118, 84],
+      "angle": -90,
+      "layer": 0,
+      "shape": { "type": "tapered", "w0": 12.0, "w1": 11.5, "role": "fg" }
+    },
+    {
+      "id": "head",
+      "parent": "hip",
+      "length": 12,
+      "angle": -88,
+      "layer": 1,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "stroke", "x0": 0, "y0": 0, "x1": 11, "y1": 0, "width": 4.2, "role": "fg" },
+          { "type": "circle", "cx": 12, "cy": 0, "r": 7.5, "role": "fg" }
+        ]
+      }
+    },
+    {
+      "id": "thigh",
+      "parent": "hip",
+      "parent_attach": "origin",
+      "length": 25,
+      "angle": 90,
+      "layer": 2,
+      "shape": { "type": "tapered", "w0": 11.2, "w1": 8.0, "role": "fg" }
+    },
+    {
+      "id": "shin",
+      "parent": "thigh",
+      "length": 24,
+      "angle": 90,
+      "layer": 2,
+      "shape": { "type": "tapered", "w0": 8.0, "w1": 5.2, "role": "fg" }
+    },
+    {
+      "id": "foot",
+      "parent": "shin",
+      "length": 9.5,
+      "angle": 0,
+      "layer": 2,
+      "shape": { "type": "capsule", "width": 3.8, "pad": 2.0, "role": "fg" }
+    },
+    {
+      "id": "far_upper_arm",
+      "parent": "hip",
+      "parent_attach": "tip",
+      "length": 19,
+      "angle": 98,
+      "layer": -2,
+      "shape": { "type": "tapered", "w0": 6.8, "w1": 5.2, "role": "dim" }
+    },
+    {
+      "id": "far_forearm",
+      "parent": "far_upper_arm",
+      "length": 18,
+      "angle": 92,
+      "layer": -2,
+      "shape": { "type": "tapered", "w0": 5.2, "w1": 3.8, "role": "dim" },
+      "end_effector": { "type": "open", "role": "dim", "size": 0.9 }
+    },
+    {
+      "id": "upper_arm",
+      "parent": "hip",
+      "parent_attach": "tip",
+      "length": 19,
+      "angle": -26,
+      "layer": 4,
+      "shape": { "type": "tapered", "w0": 7.4, "w1": 5.6, "role": "fg" }
+    },
+    {
+      "id": "forearm",
+      "parent": "upper_arm",
+      "length": 18,
+      "angle": -88,
+      "layer": 4,
+      "shape": { "type": "tapered", "w0": 5.6, "w1": 4.2, "role": "fg" },
+      "end_effector": { "type": "open", "role": "accent", "size": 1.05 }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "fk",
+      "bone": "upper_arm",
+      "keyframes": [
+        { "t": 0.0, "angle": -28, "easing": "ease_in_out" },
+        { "t": 0.5, "angle": -18, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": -28, "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "forearm",
+      "keyframes": [
+        { "t": 0.0, "angle": -108, "easing": "ease_in_out" },
+        { "t": 0.25, "angle": -56, "easing": "ease_in_out" },
+        { "t": 0.5, "angle": -110, "easing": "ease_in_out" },
+        { "t": 0.75, "angle": -56, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": -108, "easing": "ease_in_out" }
+      ]
+    }
+  ]
+}

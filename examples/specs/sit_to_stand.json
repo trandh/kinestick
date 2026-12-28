@@ -1,0 +1,492 @@
+{
+  "name": "Sit to Stand",
+  "viewbox": [
+    0.0,
+    0.0,
+    240.0,
+    160.0
+  ],
+  "dur": 3.0,
+  "samples": 14,
+  "static_t": 0.5,
+  "floor_y": 136.0,
+  "floor_x": [
+    16.0,
+    224.0
+  ],
+  "style": {
+    "bg": "#14181F",
+    "fg": "#EAECEF",
+    "dim": "#7C8594",
+    "accent": "#3B82F6",
+    "muted": "#3A4252",
+    "floor": "#2E3543"
+  },
+  "bones": [
+    {
+      "id": "far_thigh",
+      "length": 27.0,
+      "parent": "hip",
+      "parent_attach": "origin",
+      "angle": 92.0,
+      "layer": -3,
+      "shape": {
+        "type": "tapered",
+        "w0": 10.5,
+        "w1": 7.5,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "far_shin",
+      "length": 26.0,
+      "parent": "far_thigh",
+      "angle": 90.0,
+      "angle_limits": [
+        -2.0,
+        140.0
+      ],
+      "layer": -3,
+      "shape": {
+        "type": "tapered",
+        "w0": 7.2,
+        "w1": 4.8,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "far_foot",
+      "length": 12.5,
+      "parent": "far_shin",
+      "angle_limits": [
+        -135.0,
+        -45.0
+      ],
+      "layer": -3,
+      "shape": {
+        "type": "capsule",
+        "width": 3.2,
+        "pad": 2.0,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "far_upper_arm",
+      "length": 20.5,
+      "parent": "hip",
+      "angle": 90.0,
+      "layer": -2,
+      "shape": {
+        "type": "tapered",
+        "w0": 7.0,
+        "w1": 5.2,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "far_forearm",
+      "length": 19.5,
+      "parent": "far_upper_arm",
+      "angle": 88.0,
+      "angle_limits": [
+        -145.0,
+        2.0
+      ],
+      "layer": -2,
+      "shape": {
+        "type": "tapered",
+        "w0": 5.2,
+        "w1": 3.8,
+        "role": "dim"
+      },
+      "end_effector": {
+        "type": "open",
+        "role": "dim",
+        "size": 0.9
+      }
+    },
+    {
+      "id": "hip",
+      "length": 33.0,
+      "origin": [
+        98.0,
+        108.0
+      ],
+      "angle": -90.0,
+      "shape": {
+        "type": "tapered",
+        "w0": 11.5,
+        "w1": 9.0,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "head",
+      "length": 12.2,
+      "parent": "hip",
+      "angle": -90.0,
+      "layer": 1,
+      "shape": {
+        "type": "group",
+        "children": [
+          {
+            "type": "stroke",
+            "x0": 0.0,
+            "y0": 0.0,
+            "x1": 12.2,
+            "y1": 0.0,
+            "width": 3.8,
+            "role": "fg"
+          },
+          {
+            "type": "circle",
+            "cx": 12.2,
+            "cy": 0.0,
+            "r": 6.8,
+            "role": "fg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thigh",
+      "length": 27.0,
+      "parent": "hip",
+      "parent_attach": "origin",
+      "angle": 90.0,
+      "layer": 2,
+      "shape": {
+        "type": "tapered",
+        "w0": 11.5,
+        "w1": 8.0,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "shin",
+      "length": 26.0,
+      "parent": "thigh",
+      "angle": 90.0,
+      "angle_limits": [
+        -2.0,
+        140.0
+      ],
+      "layer": 2,
+      "shape": {
+        "type": "tapered",
+        "w0": 8.0,
+        "w1": 5.2,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "foot",
+      "length": 12.5,
+      "parent": "shin",
+      "angle_limits": [
+        -135.0,
+        -45.0
+      ],
+      "layer": 2,
+      "shape": {
+        "type": "capsule",
+        "width": 3.4,
+        "pad": 2.0,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "upper_arm",
+      "length": 20.5,
+      "parent": "hip",
+      "angle": 86.0,
+      "layer": 4,
+      "shape": {
+        "type": "tapered",
+        "w0": 7.4,
+        "w1": 5.6,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "forearm",
+      "length": 19.5,
+      "parent": "upper_arm",
+      "angle": 80.0,
+      "angle_limits": [
+        -145.0,
+        2.0
+      ],
+      "layer": 4,
+      "shape": {
+        "type": "tapered",
+        "w0": 5.6,
+        "w1": 4.2,
+        "role": "fg"
+      },
+      "end_effector": {
+        "type": "open",
+        "role": "fg",
+        "size": 0.95
+      }
+    }
+  ],
+  "shadow": {
+    "cx": 116.0,
+    "y": 136.0,
+    "rx": 26.0,
+    "ry": 2.8,
+    "opacity": 0.48
+  },
+  "tracks": [
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "pos": [
+            98.0,
+            108.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.25,
+          "pos": [
+            108.0,
+            103.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.5,
+          "pos": [
+            120.0,
+            82.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.65,
+          "pos": [
+            120.0,
+            82.0
+          ],
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 1.0,
+          "pos": [
+            98.0,
+            108.0
+          ],
+          "easing": "ease_in_out"
+        }
+      ],
+      "bone": "hip",
+      "target": "origin"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -90.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.25,
+          "angle": -54.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.5,
+          "angle": -88.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.65,
+          "angle": -88.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 1.0,
+          "angle": -90.0,
+          "easing": "ease_in_out"
+        }
+      ],
+      "bone": "hip",
+      "target": "angle"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -88.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.25,
+          "angle": -62.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.5,
+          "angle": -88.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 1.0,
+          "angle": -88.0,
+          "easing": "ease_in_out"
+        }
+      ],
+      "bone": "head",
+      "angle_space": "world"
+    },
+    {
+      "type": "ik_2bone",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "target": [
+            124.0,
+            133.4
+          ],
+          "easing": "linear"
+        },
+        {
+          "t": 1.0,
+          "target": [
+            124.0,
+            133.4
+          ],
+          "easing": "linear"
+        }
+      ],
+      "bones": [
+        "thigh",
+        "shin"
+      ],
+      "bend_sign": -1,
+      "soft_limit": 0.985
+    },
+    {
+      "type": "ik_2bone",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "target": [
+            120.0,
+            133.4
+          ],
+          "easing": "linear"
+        },
+        {
+          "t": 1.0,
+          "target": [
+            120.0,
+            133.4
+          ],
+          "easing": "linear"
+        }
+      ],
+      "bones": [
+        "far_thigh",
+        "far_shin"
+      ],
+      "bend_sign": -1,
+      "soft_limit": 0.985
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 0.0
+        },
+        {
+          "t": 1.0,
+          "angle": 0.0
+        }
+      ],
+      "bone": "foot",
+      "angle_space": "world"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 0.0
+        },
+        {
+          "t": 1.0,
+          "angle": 0.0
+        }
+      ],
+      "bone": "far_foot",
+      "angle_space": "world"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 64.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.28,
+          "angle": 20.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.5,
+          "angle": 86.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.65,
+          "angle": 86.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 1.0,
+          "angle": 64.0,
+          "easing": "ease_in_out"
+        }
+      ],
+      "bone": "upper_arm",
+      "angle_space": "world"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -48.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.28,
+          "angle": -18.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 0.5,
+          "angle": -14.0,
+          "easing": "ease_in_out"
+        },
+        {
+          "t": 1.0,
+          "angle": -48.0,
+          "easing": "ease_in_out"
+        }
+      ],
+      "bone": "forearm",
+      "angle_space": "local"
+    }
+  ]
+}

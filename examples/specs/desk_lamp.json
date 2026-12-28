@@ -1,0 +1,140 @@
+{
+  "name": "Articulating Desk Lamp",
+  "description": "2-link desk lamp nodding and sweeping a translucent wedge light cone across the desk.",
+  "viewbox": [0, 0, 240, 160],
+  "dur": 3.4,
+  "samples": 24,
+  "static_t": 0.5,
+  "floor_y": 136,
+  "floor_x": [20, 220],
+  "style": {
+    "bg": "#12151C",
+    "fg": "#E6EAF0",
+    "dim": "#7B8494",
+    "accent": "#FBBF24",
+    "muted": "#313846",
+    "floor": "#2E3543"
+  },
+  "bones": [
+    {
+      "id": "base",
+      "length": 0,
+      "origin": [76, 136],
+      "layer": 1,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "rect", "x": -19, "y": -6, "width": 38, "height": 6, "rx": 3, "role": "muted", "stroke": "#7B8494", "stroke_width": 1.4 },
+          { "type": "circle", "cx": 0, "cy": -7, "r": 5, "role": "fg" },
+          { "type": "circle", "cx": 0, "cy": -7, "r": 2.2, "role": "accent" }
+        ]
+      }
+    },
+    {
+      "id": "lower_arm",
+      "length": 50,
+      "origin": [76, 129],
+      "angle": -108,
+      "layer": 2,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "stroke", "x0": 0, "y0": -2.5, "x1": 50, "y1": -2.5, "width": 2.2, "role": "fg" },
+          { "type": "stroke", "x0": 0, "y0": 2.5, "x1": 50, "y1": 2.5, "width": 2.2, "role": "dim" },
+          { "type": "circle", "cx": 50, "cy": 0, "r": 4.2, "role": "fg" },
+          { "type": "circle", "cx": 50, "cy": 0, "r": 1.8, "role": "accent" }
+        ]
+      }
+    },
+    {
+      "id": "upper_arm",
+      "parent": "lower_arm",
+      "length": 44,
+      "angle": -16,
+      "layer": 3,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "capsule", "width": 5.5, "pad": 2.2, "role": "fg" },
+          { "type": "circle", "cx": 44, "cy": 0, "r": 3.2, "role": "accent" }
+        ]
+      }
+    },
+    {
+      "id": "shade",
+      "parent": "upper_arm",
+      "length": 16,
+      "angle": 42,
+      "layer": 4,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "polygon", "points": [[0, -4.5], [15, -11.5], [15, 11.5], [0, 4.5]], "role": "fg", "stroke": "#7B8494", "stroke_width": 1.2 },
+          { "type": "circle", "cx": 15, "cy": 0, "r": 3.6, "role": "accent" }
+        ]
+      }
+    },
+    {
+      "id": "beam",
+      "parent": "shade",
+      "length": 0,
+      "angle": 0,
+      "angle_space": "local",
+      "layer": 1,
+      "clip_floor": true,
+      "shape": {
+        "type": "wedge",
+        "x0": -2,
+        "y0": 0,
+        "length": 160,
+        "angle_deg": 20,
+        "start_width": 18,
+        "role": "accent",
+        "opacity": 0.18
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "book",
+      "pos": [158, 132],
+      "layer": 2,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "rect", "x": -18, "y": -3, "width": 36, "height": 6, "rx": 1.5, "role": "muted", "stroke": "#7B8494", "stroke_width": 1.2 },
+          { "type": "stroke", "x0": -14, "y0": 0, "x1": 14, "y1": 0, "width": 1.0, "role": "dim" }
+        ]
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "fk",
+      "bone": "lower_arm",
+      "keyframes": [
+        { "t": 0.0, "angle": -110, "easing": "ease_in_out" },
+        { "t": 0.5, "angle": -92, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": -110, "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "upper_arm",
+      "keyframes": [
+        { "t": 0.0, "angle": -22, "easing": "ease_in_out" },
+        { "t": 0.5, "angle": 4, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": -22, "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "shade",
+      "keyframes": [
+        { "t": 0.0, "angle": 42, "easing": "ease_in_out" },
+        { "t": 0.5, "angle": 56, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": 42, "easing": "ease_in_out" }
+      ]
+    }
+  ]
+}

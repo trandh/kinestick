@@ -1,0 +1,97 @@
+{
+  "name": "FABRIK Tentacle Sway",
+  "description": "5-link rigid-body chain solved with FABRIK and ROM limits producing fluid organic swaying.",
+  "viewbox": [0, 0, 240, 160],
+  "dur": 2.8,
+  "samples": 24,
+  "static_t": 0.25,
+  "floor_y": 136,
+  "floor_x": [30, 210],
+  "style": {
+    "bg": "#0B1D26",
+    "fg": "#5EEAD4",
+    "dim": "#14B8A6",
+    "accent": "#FBBF24",
+    "muted": "#164E63",
+    "floor": "#155E75"
+  },
+  "bones": [
+    {
+      "id": "base",
+      "length": 0,
+      "origin": [120, 134],
+      "layer": 0,
+      "shape": {
+        "type": "circle",
+        "cx": 0,
+        "cy": -3,
+        "r": 5,
+        "role": "muted",
+        "stroke": "#14B8A6",
+        "stroke_width": 1.5
+      }
+    },
+    {
+      "id": "seg_1",
+      "length": 20,
+      "origin": [120, 130],
+      "angle": -90,
+      "angle_limits": [-135, -45],
+      "layer": 1,
+      "shape": { "type": "tapered", "w0": 13, "w1": 10.5, "role": "fg" }
+    },
+    {
+      "id": "seg_2",
+      "parent": "seg_1",
+      "length": 20,
+      "angle": -90,
+      "angle_limits": [-45, 45],
+      "layer": 2,
+      "shape": { "type": "tapered", "w0": 10.5, "w1": 8.5, "role": "fg" }
+    },
+    {
+      "id": "seg_3",
+      "parent": "seg_2",
+      "length": 19,
+      "angle": -90,
+      "angle_limits": [-45, 45],
+      "layer": 3,
+      "shape": { "type": "tapered", "w0": 8.5, "w1": 6.5, "role": "dim" }
+    },
+    {
+      "id": "seg_4",
+      "parent": "seg_3",
+      "length": 18,
+      "angle": -90,
+      "angle_limits": [-45, 45],
+      "layer": 4,
+      "shape": { "type": "tapered", "w0": 6.5, "w1": 4.5, "role": "dim" }
+    },
+    {
+      "id": "seg_5",
+      "parent": "seg_4",
+      "length": 16,
+      "angle": -90,
+      "angle_limits": [-45, 45],
+      "layer": 5,
+      "shape": { "type": "tapered", "w0": 4.5, "w1": 2.6, "role": "accent" }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "fabrik",
+      "bones": ["seg_1", "seg_2", "seg_3", "seg_4", "seg_5"],
+      "anchor_root": true,
+      "respect_limits": true,
+      "tol": 0.2,
+      "max_iter": 14,
+      "keyframes": [
+        { "t": 0.0, "target": [80, 56], "easing": "spline" },
+        { "t": 0.25, "target": [120, 42], "easing": "spline" },
+        { "t": 0.5, "target": [162, 58], "easing": "spline" },
+        { "t": 0.75, "target": [120, 48], "easing": "spline" },
+        { "t": 1.0, "target": [80, 56], "easing": "spline" }
+      ]
+    }
+  ]
+}

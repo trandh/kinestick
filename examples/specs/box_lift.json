@@ -1,0 +1,163 @@
+{
+  "name": "Ergonomic Box Lift",
+  "description": "Workplace safety illustration: side-view humanoid lifting a box with grip hands and prop attachment.",
+  "viewbox": [0, 0, 240, 160],
+  "dur": 3.4,
+  "samples": 24,
+  "static_t": 0.5,
+  "floor_y": 136,
+  "floor_x": [24, 216],
+  "style": {
+    "bg": "#14181F",
+    "fg": "#EAECEF",
+    "dim": "#6D7788",
+    "accent": "#22C55E",
+    "muted": "#3A4252",
+    "floor": "#2E3543"
+  },
+  "bones": [
+    {
+      "id": "hip",
+      "length": 36,
+      "origin": [104, 108],
+      "angle": -52,
+      "layer": 0,
+      "shape": { "type": "tapered", "w0": 11.5, "w1": 11.0, "role": "fg" }
+    },
+    {
+      "id": "head",
+      "parent": "hip",
+      "length": 12,
+      "angle": -64,
+      "layer": 1,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "stroke", "x0": 0, "y0": 0, "x1": 11, "y1": 0, "width": 4.2, "role": "fg" },
+          { "type": "circle", "cx": 12, "cy": 0, "r": 7.5, "role": "fg" }
+        ]
+      }
+    },
+    {
+      "id": "thigh",
+      "parent": "hip",
+      "parent_attach": "origin",
+      "length": 25,
+      "angle": 42,
+      "layer": 2,
+      "shape": { "type": "tapered", "w0": 11.0, "w1": 7.8, "role": "fg" }
+    },
+    {
+      "id": "shin",
+      "parent": "thigh",
+      "length": 24,
+      "angle": 118,
+      "layer": 2,
+      "shape": { "type": "tapered", "w0": 7.8, "w1": 5.0, "role": "fg" }
+    },
+    {
+      "id": "foot",
+      "parent": "shin",
+      "length": 9.5,
+      "angle": 0,
+      "layer": 2,
+      "shape": { "type": "capsule", "width": 3.8, "pad": 2.0, "role": "fg" }
+    },
+    {
+      "id": "upper_arm",
+      "parent": "hip",
+      "parent_attach": "tip",
+      "length": 19,
+      "angle": 78,
+      "layer": 4,
+      "shape": { "type": "tapered", "w0": 7.2, "w1": 5.4, "role": "fg" }
+    },
+    {
+      "id": "forearm",
+      "parent": "upper_arm",
+      "length": 18,
+      "angle": 42,
+      "layer": 4,
+      "shape": { "type": "tapered", "w0": 5.4, "w1": 4.0, "role": "fg" },
+      "end_effector": { "type": "grip", "role": "fg", "size": 0.95 }
+    }
+  ],
+  "props": [
+    {
+      "id": "box",
+      "pos": [146, 120],
+      "layer": 1,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "rect", "x": -11, "y": -10, "width": 22, "height": 20, "rx": 2, "role": "muted", "stroke": "#22C55E", "stroke_width": 1.6 },
+          { "type": "stroke", "x0": -11, "y0": -2, "x1": 11, "y1": -2, "width": 1.2, "role": "accent" }
+        ]
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "fk",
+      "bone": "hip",
+      "target": "origin",
+      "keyframes": [
+        { "t": 0.0, "pos": [94, 108], "easing": "ease_in_out" },
+        { "t": 0.45, "pos": [112, 87], "easing": "ease_in_out" },
+        { "t": 0.62, "pos": [112, 87], "easing": "ease_in_out" },
+        { "t": 1.0, "pos": [94, 108], "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "hip",
+      "target": "angle",
+      "keyframes": [
+        { "t": 0.0, "angle": -54, "easing": "ease_in_out" },
+        { "t": 0.45, "angle": -88, "easing": "ease_in_out" },
+        { "t": 0.62, "angle": -88, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": -54, "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "head",
+      "keyframes": [
+        { "t": 0.0, "angle": -62, "easing": "ease_in_out" },
+        { "t": 0.45, "angle": -90, "easing": "ease_in_out" },
+        { "t": 0.62, "angle": -90, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": -62, "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "ik_2bone",
+      "bones": ["thigh", "shin"],
+      "bend_sign": -1,
+      "keyframes": [
+        { "t": 0.0, "target": [116, 134], "easing": "ease_in_out" },
+        { "t": 0.45, "target": [116, 134], "easing": "ease_in_out" },
+        { "t": 0.62, "target": [116, 134], "easing": "ease_in_out" },
+        { "t": 1.0, "target": [116, 134], "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "ik_2bone",
+      "bones": ["upper_arm", "forearm"],
+      "bend_sign": 1,
+      "keyframes": [
+        { "t": 0.0, "target": [130, 108], "easing": "ease_in_out" },
+        { "t": 0.45, "target": [130, 82], "easing": "ease_in_out" },
+        { "t": 0.62, "target": [130, 82], "easing": "ease_in_out" },
+        { "t": 1.0, "target": [130, 108], "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "prop_attach",
+      "prop": "box",
+      "keyframes": [
+        { "t": 0.0, "attached": true, "bone": "forearm", "offset": [2, 0], "inherit_rotation": false, "angle": 0 },
+        { "t": 1.0, "attached": true, "bone": "forearm", "offset": [2, 0], "inherit_rotation": false, "angle": 0 }
+      ]
+    }
+  ]
+}

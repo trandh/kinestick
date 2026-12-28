@@ -1,0 +1,182 @@
+{
+  "name": "Bodyweight Squat",
+  "description": "Clean neutral side-view squat using 2-bone leg IK with ankles pinned to the floor.",
+  "viewbox": [0, 0, 240, 160],
+  "dur": 2.8,
+  "samples": 24,
+  "static_t": 0.5,
+  "floor_y": 136,
+  "floor_x": [24, 216],
+  "style": {
+    "bg": "#14181F",
+    "fg": "#EAECEF",
+    "dim": "#6D7788",
+    "accent": "#3B82F6",
+    "muted": "#343B48",
+    "floor": "#2E3543"
+  },
+  "bones": [
+    {
+      "id": "hip",
+      "length": 36,
+      "origin": [118, 88],
+      "angle": -86,
+      "layer": 0,
+      "shape": { "type": "tapered", "w0": 12.0, "w1": 11.4, "role": "fg" }
+    },
+    {
+      "id": "head",
+      "parent": "hip",
+      "length": 12,
+      "angle": -88,
+      "layer": 1,
+      "shape": {
+        "type": "group",
+        "children": [
+          { "type": "stroke", "x0": 0, "y0": 0, "x1": 11, "y1": 0, "width": 4.2, "role": "fg" },
+          { "type": "circle", "cx": 12, "cy": 0, "r": 7.5, "role": "fg" }
+        ]
+      }
+    },
+    {
+      "id": "far_thigh",
+      "parent": "hip",
+      "parent_attach": "origin",
+      "length": 25,
+      "angle": 90,
+      "layer": -3,
+      "shape": { "type": "tapered", "w0": 10.2, "w1": 7.2, "role": "dim" }
+    },
+    {
+      "id": "far_shin",
+      "parent": "far_thigh",
+      "length": 24,
+      "angle": 90,
+      "layer": -3,
+      "shape": { "type": "tapered", "w0": 7.2, "w1": 4.8, "role": "dim" }
+    },
+    {
+      "id": "far_foot",
+      "parent": "far_shin",
+      "length": 9,
+      "angle": 0,
+      "layer": -3,
+      "shape": { "type": "capsule", "width": 3.4, "pad": 1.8, "role": "dim" }
+    },
+    {
+      "id": "thigh",
+      "parent": "hip",
+      "parent_attach": "origin",
+      "length": 25,
+      "angle": 90,
+      "layer": 2,
+      "shape": { "type": "tapered", "w0": 11.4, "w1": 8.0, "role": "fg" }
+    },
+    {
+      "id": "shin",
+      "parent": "thigh",
+      "length": 24,
+      "angle": 90,
+      "layer": 2,
+      "shape": { "type": "tapered", "w0": 8.0, "w1": 5.2, "role": "fg" }
+    },
+    {
+      "id": "foot",
+      "parent": "shin",
+      "length": 9.5,
+      "angle": 0,
+      "layer": 2,
+      "shape": { "type": "capsule", "width": 3.8, "pad": 2.0, "role": "fg" }
+    },
+    {
+      "id": "upper_arm",
+      "parent": "hip",
+      "parent_attach": "tip",
+      "length": 19,
+      "angle": 82,
+      "layer": 4,
+      "shape": { "type": "tapered", "w0": 7.4, "w1": 5.6, "role": "fg" }
+    },
+    {
+      "id": "forearm",
+      "parent": "upper_arm",
+      "length": 18,
+      "angle": 74,
+      "layer": 4,
+      "shape": { "type": "tapered", "w0": 5.6, "w1": 4.2, "role": "fg" },
+      "end_effector": { "type": "open", "role": "fg", "size": 0.95 }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "fk",
+      "bone": "hip",
+      "target": "origin",
+      "keyframes": [
+        { "t": 0.0, "pos": [118, 88], "easing": "ease_in_out" },
+        { "t": 0.45, "pos": [96, 108], "easing": "ease_in_out" },
+        { "t": 0.55, "pos": [96, 108], "easing": "ease_in_out" },
+        { "t": 1.0, "pos": [118, 88], "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "hip",
+      "target": "angle",
+      "keyframes": [
+        { "t": 0.0, "angle": -86, "easing": "ease_in_out" },
+        { "t": 0.45, "angle": -56, "easing": "ease_in_out" },
+        { "t": 0.55, "angle": -56, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": -86, "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "head",
+      "keyframes": [
+        { "t": 0.0, "angle": -88, "easing": "ease_in_out" },
+        { "t": 0.45, "angle": -62, "easing": "ease_in_out" },
+        { "t": 0.55, "angle": -62, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": -88, "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "ik_2bone",
+      "bones": ["far_thigh", "far_shin"],
+      "bend_sign": -1,
+      "keyframes": [
+        { "t": 0.0, "target": [116, 134], "easing": "ease_in_out" },
+        { "t": 1.0, "target": [116, 134], "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "ik_2bone",
+      "bones": ["thigh", "shin"],
+      "bend_sign": -1,
+      "keyframes": [
+        { "t": 0.0, "target": [124, 134], "easing": "ease_in_out" },
+        { "t": 1.0, "target": [124, 134], "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "upper_arm",
+      "keyframes": [
+        { "t": 0.0, "angle": 82, "easing": "ease_in_out" },
+        { "t": 0.45, "angle": 4, "easing": "ease_in_out" },
+        { "t": 0.55, "angle": 4, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": 82, "easing": "ease_in_out" }
+      ]
+    },
+    {
+      "type": "fk",
+      "bone": "forearm",
+      "keyframes": [
+        { "t": 0.0, "angle": 74, "easing": "ease_in_out" },
+        { "t": 0.45, "angle": -4, "easing": "ease_in_out" },
+        { "t": 0.55, "angle": -4, "easing": "ease_in_out" },
+        { "t": 1.0, "angle": 74, "easing": "ease_in_out" }
+      ]
+    }
+  ]
+}

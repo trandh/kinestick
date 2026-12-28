@@ -1,0 +1,752 @@
+{
+  "name": "Quadruped Walk",
+  "viewbox": [
+    0.0,
+    0.0,
+    240.0,
+    160.0
+  ],
+  "dur": 1.6,
+  "samples": 12,
+  "static_t": 0.25,
+  "floor_y": 136.0,
+  "floor_x": [
+    16.0,
+    224.0
+  ],
+  "style": {
+    "bg": "#14181F",
+    "fg": "#EAECEF",
+    "dim": "#7C8594",
+    "accent": "#3B82F6",
+    "muted": "#3A4252",
+    "floor": "#2E3543"
+  },
+  "bones": [
+    {
+      "id": "pelvis",
+      "length": 54.0,
+      "origin": [
+        92.0,
+        86.0
+      ],
+      "angle": -2.0,
+      "shape": {
+        "type": "capsule",
+        "width": 13.0,
+        "pad": 4.0,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "tail",
+      "length": 19.0,
+      "parent": "pelvis",
+      "parent_attach": "origin",
+      "angle": -142.0,
+      "layer": -1,
+      "shape": {
+        "type": "tapered",
+        "w0": 4.2,
+        "w1": 1.8,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "head",
+      "length": 16.0,
+      "parent": "pelvis",
+      "angle": -28.0,
+      "layer": 2,
+      "shape": {
+        "type": "group",
+        "children": [
+          {
+            "type": "capsule",
+            "width": 7.5,
+            "pad": 2.0,
+            "role": "fg"
+          },
+          {
+            "type": "circle",
+            "cx": 15.0,
+            "cy": -2.0,
+            "r": 5.5,
+            "role": "fg"
+          },
+          {
+            "type": "polygon",
+            "points": [
+              [
+                17,
+                -2
+              ],
+              [
+                26,
+                0
+              ],
+              [
+                17,
+                3
+              ]
+            ],
+            "role": "accent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "front_far_upper",
+      "length": 22.0,
+      "parent": "pelvis",
+      "angle": 96.0,
+      "layer": -2,
+      "shape": {
+        "type": "tapered",
+        "w0": 7.2,
+        "w1": 5.0,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "front_far_lower",
+      "length": 24.0,
+      "parent": "front_far_upper",
+      "angle": -8.0,
+      "angle_space": "local",
+      "layer": -2,
+      "shape": {
+        "type": "tapered",
+        "w0": 4.8,
+        "w1": 3.2,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "front_near_upper",
+      "length": 22.0,
+      "parent": "pelvis",
+      "angle": 96.0,
+      "layer": 3,
+      "shape": {
+        "type": "tapered",
+        "w0": 7.2,
+        "w1": 5.0,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "front_near_lower",
+      "length": 24.0,
+      "parent": "front_near_upper",
+      "angle": -8.0,
+      "angle_space": "local",
+      "layer": 3,
+      "shape": {
+        "type": "tapered",
+        "w0": 4.8,
+        "w1": 3.2,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "rear_far_thigh",
+      "length": 20.0,
+      "parent": "pelvis",
+      "parent_attach": "origin",
+      "angle": 82.0,
+      "layer": -3,
+      "shape": {
+        "type": "tapered",
+        "w0": 8.6,
+        "w1": 5.8,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "rear_far_shin",
+      "length": 18.0,
+      "parent": "rear_far_thigh",
+      "angle": 46.0,
+      "angle_space": "local",
+      "layer": -3,
+      "shape": {
+        "type": "tapered",
+        "w0": 5.4,
+        "w1": 3.8,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "rear_far_meta",
+      "length": 15.0,
+      "parent": "rear_far_shin",
+      "angle": -38.0,
+      "angle_space": "local",
+      "layer": -3,
+      "shape": {
+        "type": "tapered",
+        "w0": 3.6,
+        "w1": 2.8,
+        "role": "dim"
+      }
+    },
+    {
+      "id": "rear_near_thigh",
+      "length": 20.0,
+      "parent": "pelvis",
+      "parent_attach": "origin",
+      "angle": 82.0,
+      "layer": 2,
+      "shape": {
+        "type": "tapered",
+        "w0": 8.6,
+        "w1": 5.8,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "rear_near_shin",
+      "length": 18.0,
+      "parent": "rear_near_thigh",
+      "angle": 46.0,
+      "angle_space": "local",
+      "layer": 2,
+      "shape": {
+        "type": "tapered",
+        "w0": 5.4,
+        "w1": 3.8,
+        "role": "fg"
+      }
+    },
+    {
+      "id": "rear_near_meta",
+      "length": 15.0,
+      "parent": "rear_near_shin",
+      "angle": -38.0,
+      "angle_space": "local",
+      "layer": 2,
+      "shape": {
+        "type": "tapered",
+        "w0": 3.6,
+        "w1": 2.8,
+        "role": "fg"
+      }
+    }
+  ],
+  "shadow": {
+    "cx": 119.0,
+    "y": 136.0,
+    "rx": 36.0,
+    "ry": 3.0,
+    "opacity": 0.48
+  },
+  "tracks": [
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -2.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.25,
+          "angle": 0.5,
+          "easing": "spline"
+        },
+        {
+          "t": 0.5,
+          "angle": -2.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": 0.5,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": -2.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "pelvis",
+      "target": "angle"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -142.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.5,
+          "angle": -128.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": -142.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "tail"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -26.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.5,
+          "angle": -22.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": -26.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "head",
+      "angle_space": "world"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 100.5,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": 117.5,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": 121.3,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": 90.7,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": 72.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": 90.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": 100.5,
+          "easing": "spline"
+        }
+      ],
+      "bone": "front_near_upper",
+      "angle_space": "world"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -12.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": -23.5,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": -6.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": 14.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": 12.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": -3.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": -12.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "front_near_lower",
+      "angle_space": "local"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 108.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": 77.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": 90.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": 109.5,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": 121.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": 121.3,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": 108.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "front_far_upper",
+      "angle_space": "world"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 26.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": 10.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": -3.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": -20.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": -23.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": -6.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": 26.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "front_far_lower",
+      "angle_space": "local"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 64.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": 82.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": 98.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": 116.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": 92.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": 70.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": 64.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "rear_near_thigh",
+      "angle_space": "world"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 52.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": 46.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": 38.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": 28.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": 66.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": 56.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": 52.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "rear_near_shin",
+      "angle_space": "local"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -34.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": -38.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": -40.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": -34.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": -68.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": -42.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": -34.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "rear_near_meta",
+      "angle_space": "local"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 107.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": 100.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": 70.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": 73.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": 86.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": 98.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": 107.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "rear_far_thigh",
+      "angle_space": "world"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": 33.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": 53.3,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": 56.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": 49.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": 44.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": 38.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": 33.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "rear_far_shin",
+      "angle_space": "local"
+    },
+    {
+      "type": "fk",
+      "keyframes": [
+        {
+          "t": 0.0,
+          "angle": -37.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.2,
+          "angle": -56.7,
+          "easing": "spline"
+        },
+        {
+          "t": 0.4,
+          "angle": -42.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.6,
+          "angle": -36.0,
+          "easing": "spline"
+        },
+        {
+          "t": 0.75,
+          "angle": -38.5,
+          "easing": "spline"
+        },
+        {
+          "t": 0.9,
+          "angle": -40.0,
+          "easing": "spline"
+        },
+        {
+          "t": 1.0,
+          "angle": -37.0,
+          "easing": "spline"
+        }
+      ],
+      "bone": "rear_far_meta",
+      "angle_space": "local"
+    },
+    {
+      "type": "floor_pin",
+      "bone": "pelvis",
+      "contact_bones": [
+        "front_near_lower",
+        "front_far_lower",
+        "rear_near_meta",
+        "rear_far_meta"
+      ],
+      "clearance": 0.4
+    }
+  ]
+}
