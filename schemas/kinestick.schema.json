@@ -147,6 +147,7 @@
         { "$ref": "#/$defs/shapeTruss" },
         { "$ref": "#/$defs/shapeCircle" },
         { "$ref": "#/$defs/shapeWedge" },
+        { "$ref": "#/$defs/shapeArc" },
         { "$ref": "#/$defs/shapePolygon" },
         { "$ref": "#/$defs/shapePath" },
         { "$ref": "#/$defs/shapeGroup" }
@@ -309,6 +310,32 @@
       },
       "description": "Cone/wedge primitive for lamp beams, shades, or directional indicators."
     },
+    "shapeArc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "arc" },
+        "cx": { "type": "number", "default": 0 },
+        "cy": { "type": "number", "default": 0 },
+        "r": { "type": "number", "exclusiveMinimum": 0, "default": 12 },
+        "start_deg": { "type": "number", "default": -45 },
+        "end_deg": { "type": "number", "default": 45 },
+        "arrow_head": { "type": "boolean", "default": true },
+        "head_len": { "type": "number", "exclusiveMinimum": 0, "default": 4.5 },
+        "dashed": { "type": "boolean", "default": true },
+        "role": { "$ref": "#/$defs/role" },
+        "fill": { "type": "string" },
+        "stroke": { "type": "string" },
+        "stroke_width": { "type": "number", "minimum": 0 },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "class": { "type": "string" },
+        "offset": { "$ref": "#/$defs/vec2" },
+        "rotate": { "type": "number" },
+        "flip_y": { "type": "boolean" }
+      },
+      "description": "Dashed directional arc with optional chevron arrowhead."
+    },
     "shapePolygon": {
       "type": "object",
       "additionalProperties": false,
@@ -434,6 +461,7 @@
         "layer": { "type": "integer", "default": 0, "description": "Draw order (lower renders behind higher)." },
         "flip_y": { "type": "boolean", "default": false, "description": "Mirror bone shape vertically." },
         "clip_floor": { "type": "boolean", "default": false, "description": "Clip this bone's rendered visual above floor_y in world space (e.g. lamp light cones)." },
+        "halo": { "type": "number", "minimum": 0, "default": 0, "description": "Optional background-colored separation outline stroke width behind the bone." },
         "mirror_of": { "type": "string", "minLength": 1, "description": "Copy properties from another bone id and default flip_y to its opposite." },
         "shape": { "$ref": "#/$defs/shape" },
         "end_effector": { "$ref": "#/$defs/endEffector" }
@@ -459,7 +487,8 @@
         { "$ref": "#/$defs/trackFabrik" },
         { "$ref": "#/$defs/trackEffectorState" },
         { "$ref": "#/$defs/trackPropAttach" },
-        { "$ref": "#/$defs/trackFloorPin" }
+        { "$ref": "#/$defs/trackFloorPin" },
+        { "$ref": "#/$defs/trackShadow" }
       ]
     },
     "trackFk": {
@@ -596,6 +625,31 @@
         "clearance": { "type": "number", "default": 0.5 }
       },
       "description": "Automatically shifts a root bone vertically so the lowest contact bone rests flush on floor_y."
+    },
+    "trackShadow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "keyframes"],
+      "properties": {
+        "type": { "const": "shadow" },
+        "keyframes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0, "maximum": 1 },
+              "cx": { "type": "number" },
+              "rx": { "type": "number", "exclusiveMinimum": 0 },
+              "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+              "easing": { "$ref": "#/$defs/easing" }
+            }
+          }
+        }
+      },
+      "description": "Animates the optional ground contact shadow ellipse (cx, rx, opacity)."
     },
     "trackPropAttach": {
       "type": "object",

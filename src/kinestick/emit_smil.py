@@ -56,6 +56,23 @@ def compress_smil_values(vals: list[str]) -> tuple[list[str], list[str] | None]:
     return comp_vals, kt_strs
 
 
+def format_animate_tag(attr: str, vals: list[str], dur: str) -> str:
+    """Build a Safari-safe <animate> tag, or '' when all values are identical."""
+    if len(set(vals)) <= 1:
+        return ""
+    comp_vals, key_times = compress_smil_values(vals)
+    if key_times is not None:
+        return (
+            f'<animate attributeName="{attr}" values="{";".join(comp_vals)}" '
+            f'keyTimes="{";".join(key_times)}" calcMode="linear" '
+            f'dur="{dur}" repeatCount="indefinite"/>'
+        )
+    return (
+        f'<animate attributeName="{attr}" values="{";".join(comp_vals)}" '
+        f'dur="{dur}" repeatCount="indefinite"/>'
+    )
+
+
 def _format_animate_transform(ttype: str, vals: list[str], dur: str) -> str:
     """Build a Safari-safe <animateTransform>, or '' when all values are identical."""
     if len(set(vals)) <= 1:
@@ -282,8 +299,16 @@ def emit_svg(rig: Rig) -> str:
                 bone.end_effector, frames, bone.id, bone.length, dur
             )
             used_classes |= eff_used
-        inner = body_svg + eff_svg
-        rendered_bones[bone.id] = body_svg
+        body_with_halo = body_svg
+        if bone.halo > 0 and body_svg:
+            sw = fmt_num(bone.halo)
+            body_with_halo = (
+                f'<g class="s-bg" stroke-width="{sw}" stroke-linejoin="round" '
+                f'stroke-linecap="round">{body_svg}</g>{body_svg}'
+            )
+            used_classes.add("s-bg")
+        inner = body_with_halo + eff_svg
+        rendered_bones[bone.id] = body_with_halo
         positions = [fr.bone_pos[bone.id] for fr in frames]
         angles = [fr.bone_angle[bone.id] for fr in frames]
         anim_g = _format_nested_group(positions, angles, inner, dur, flip_y=bone.flip_y)
@@ -344,15 +369,28 @@ def emit_svg(rig: Rig) -> str:
 
     shadow_el = ""
     if rig.shadow is not None:
-        scx = fmt_num(float(rig.shadow.get("cx", (vx + vw) * 0.5)))
         scy = fmt_num(
             float(rig.shadow.get("y", rig.floor_y if rig.floor_y is not None else vy + vh - 20.0))
         )
-        srx = fmt_num(float(rig.shadow.get("rx", 24.0)))
         sry = fmt_num(float(rig.shadow.get("ry", 3.0)))
-        sop = fmt_num(float(rig.shadow.get("opacity", 0.55)))
+        cx_vals = [fmt_num(fr.shadow_state.get("cx", (vx + vw) * 0.5)) for fr in frames]
+        rx_vals = [fmt_num(fr.shadow_state.get("rx", 24.0)) for fr in frames]
+        op_vals = [fmt_num(fr.shadow_state.get("opacity", 0.55)) for fr in frames]
+        s_anims = "".join(
+            tag
+            for tag in (
+                format_animate_tag("cx", cx_vals, dur),
+                format_animate_tag("rx", rx_vals, dur),
+                format_animate_tag("opacity", op_vals, dur),
+            )
+            if tag
+        )
+        base_attrs = (
+            f'class="shadow" cx="{cx_vals[0]}" cy="{scy}" '
+            f'rx="{rx_vals[0]}" ry="{sry}" opacity="{op_vals[0]}"'
+        )
         shadow_el = (
-            f'<ellipse class="shadow" cx="{scx}" cy="{scy}" rx="{srx}" ry="{sry}" opacity="{sop}"/>'
+            f"<ellipse {base_attrs}>{s_anims}</ellipse>" if s_anims else f"<ellipse {base_attrs}/>"
         )
         used_classes.add("shadow")
 

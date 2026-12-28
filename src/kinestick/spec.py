@@ -48,6 +48,7 @@ _BONE_KEYS = frozenset(
         "layer",
         "flip_y",
         "clip_floor",
+        "halo",
         "mirror_of",
         "shape",
         "end_effector",
@@ -80,6 +81,9 @@ _SHAPE_EXTRA_KEYS: dict[str, frozenset[str]] = {
     ),
     "circle": frozenset({"cx", "cy", "r"}),
     "wedge": frozenset({"x0", "y0", "length", "angle_deg", "start_width"}),
+    "arc": frozenset(
+        {"cx", "cy", "r", "start_deg", "end_deg", "arrow_head", "head_len", "dashed"}
+    ),
     "polygon": frozenset({"points"}),
     "path": frozenset({"d", "stroke_only"}),
     "group": frozenset({"children"}),
@@ -420,6 +424,8 @@ def validate_spec(data: Any) -> dict[str, Any]:
             raise SpecError("flip_y must be a boolean", path=f"{bp}.flip_y")
         if "clip_floor" in b and not isinstance(b["clip_floor"], bool):
             raise SpecError("clip_floor must be a boolean", path=f"{bp}.clip_floor")
+        if "halo" in b and (not _is_number(b["halo"]) or float(b["halo"]) < 0):
+            raise SpecError("halo must be a number >= 0", path=f"{bp}.halo")
         if "shape" in b:
             _validate_shape(b["shape"], f"{bp}.shape")
         if "end_effector" in b:
@@ -541,6 +547,7 @@ def spec_to_rig(data: dict[str, Any]) -> Rig:
             layer=int(b.get("layer", 0)),
             flip_y=bool(b.get("flip_y", False)),
             clip_floor=bool(b.get("clip_floor", False)),
+            halo=float(b.get("halo", 0.0)),
             shape=b.get("shape"),
             end_effector=b.get("end_effector"),
         )
@@ -633,6 +640,8 @@ def rig_to_spec(rig: Rig) -> dict[str, Any]:
             bd["flip_y"] = True
         if b.clip_floor:
             bd["clip_floor"] = True
+        if b.halo > 0:
+            bd["halo"] = b.halo
         if b.shape is not None:
             bd["shape"] = b.shape
         if b.end_effector is not None:

@@ -100,6 +100,7 @@ class Bone:
     end_effector: dict[str, Any] | None = None
     flip_y: bool = False
     clip_floor: bool = False
+    halo: float = 0.0  # > 0 emits a background-colored separation outline behind the bone
     parent_attach: str = "tip"  # "tip" | "origin"
 
 
@@ -157,6 +158,7 @@ class EvaluatedFrame:
     prop_pos: dict[str, Vec2] = field(default_factory=dict)
     prop_angle: dict[str, float] = field(default_factory=dict)
     ik_shortfalls: list[dict[str, Any]] = field(default_factory=list)
+    shadow_state: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -515,6 +517,20 @@ def evaluate_rig(rig: Rig, t: float) -> EvaluatedFrame:
             if "angle" in active_kf:
                 prop_angle[track.prop] = float(active_kf["angle"])
 
+    shadow_state: dict[str, float] = {}
+    if rig.shadow is not None:
+        shadow_state = {
+            "cx": float(rig.shadow.get("cx", (rig.viewbox[0] + rig.viewbox[2]) * 0.5)),
+            "rx": float(rig.shadow.get("rx", 24.0)),
+            "opacity": float(rig.shadow.get("opacity", 0.55)),
+        }
+        for track in rig.tracks:
+            if track.type == "shadow" and track.keyframes:
+                for key in ("cx", "rx", "opacity"):
+                    kfs_k = tuple(kf for kf in track.keyframes if key in kf)
+                    if kfs_k:
+                        shadow_state[key] = _interpolate_scalar_kf(kfs_k, key, t)
+
     return EvaluatedFrame(
         t=t,
         bone_pos=pos,
@@ -524,4 +540,5 @@ def evaluate_rig(rig: Rig, t: float) -> EvaluatedFrame:
         prop_pos=prop_pos,
         prop_angle=prop_angle,
         ik_shortfalls=ik_shortfalls,
+        shadow_state=shadow_state,
     )

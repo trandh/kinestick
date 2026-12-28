@@ -297,6 +297,149 @@ def build_humanoid_rig(
     )
 
 
+def build_front_humanoid_bones(
+    *,
+    hip_origin: Vec2 = (120.0, 92.0),
+    hand_state: str = "open",
+    shoulder_half_w: float = 11.5,
+    hip_half_w: float = 8.5,
+    proportions: dict[str, float] | None = None,
+) -> list[Bone]:
+    """Build a front-view bilateral humanoid skeleton with V-taper torso."""
+    if hand_state not in HUMANOID_HAND_STATES:
+        raise ValueError(
+            f"Unsupported hand_state '{hand_state}'. Expected one of {sorted(HUMANOID_HAND_STATES)}"
+        )
+    p = {**DEFAULT_PROPORTIONS, **(proportions or {})}
+    return [
+        Bone(
+            id="torso",
+            length=p["torso"],
+            origin=hip_origin,
+            angle=-90.0,
+            layer=0,
+            shape={
+                "type": "polygon",
+                "points": [
+                    [0.0, -hip_half_w],
+                    [p["torso"], -shoulder_half_w],
+                    [p["torso"], shoulder_half_w],
+                    [0.0, hip_half_w],
+                ],
+                "role": "fg",
+                "stroke_width": 2.4,
+            },
+        ),
+        Bone(
+            id="head",
+            parent="torso",
+            parent_attach="tip",
+            length=p["neck_head"],
+            angle=-90.0,
+            layer=1,
+            shape=_head_shape(p["neck_head"], p["head_r"], role="fg"),
+        ),
+        Bone(
+            id="l_upper_arm",
+            parent="torso",
+            parent_attach="tip",
+            origin=(0.0, -shoulder_half_w),
+            length=p["upper_arm"],
+            angle=105.0,
+            layer=2,
+            shape={"type": "tapered", "w0": 7.0, "w1": 5.4, "role": "fg"},
+        ),
+        Bone(
+            id="l_forearm",
+            parent="l_upper_arm",
+            length=p["forearm"],
+            angle=95.0,
+            layer=2,
+            shape={"type": "tapered", "w0": 5.4, "w1": 4.0, "role": "fg"},
+            end_effector={"type": hand_state, "role": "fg", "size": 0.95},
+        ),
+        Bone(
+            id="r_upper_arm",
+            parent="torso",
+            parent_attach="tip",
+            origin=(0.0, shoulder_half_w),
+            length=p["upper_arm"],
+            angle=75.0,
+            layer=2,
+            shape={"type": "tapered", "w0": 7.0, "w1": 5.4, "role": "fg"},
+        ),
+        Bone(
+            id="r_forearm",
+            parent="r_upper_arm",
+            length=p["forearm"],
+            angle=85.0,
+            layer=2,
+            shape={"type": "tapered", "w0": 5.4, "w1": 4.0, "role": "fg"},
+            end_effector={"type": hand_state, "role": "fg", "size": 0.95},
+        ),
+        Bone(
+            id="l_thigh",
+            parent="torso",
+            parent_attach="origin",
+            origin=(-hip_half_w, 0.0),
+            length=p["thigh"],
+            angle=90.0,
+            layer=1,
+            shape={"type": "tapered", "w0": 9.8, "w1": 7.2, "role": "fg"},
+        ),
+        Bone(
+            id="l_shin",
+            parent="l_thigh",
+            length=p["shin"],
+            angle=90.0,
+            layer=1,
+            shape={"type": "tapered", "w0": 7.0, "w1": 4.8, "role": "fg"},
+        ),
+        Bone(
+            id="r_thigh",
+            parent="torso",
+            parent_attach="origin",
+            origin=(hip_half_w, 0.0),
+            length=p["thigh"],
+            angle=90.0,
+            layer=1,
+            shape={"type": "tapered", "w0": 9.8, "w1": 7.2, "role": "fg"},
+        ),
+        Bone(
+            id="r_shin",
+            parent="r_thigh",
+            length=p["shin"],
+            angle=90.0,
+            layer=1,
+            shape={"type": "tapered", "w0": 7.0, "w1": 4.8, "role": "fg"},
+        ),
+    ]
+
+
+def build_front_humanoid_rig(
+    *,
+    name: str = "Front Humanoid Rig",
+    hip_origin: Vec2 = (120.0, 92.0),
+    hand_state: str = "open",
+    tracks: list[Track] | None = None,
+    dur: float = 2.4,
+    floor_y: float = 136.0,
+    shadow: dict[str, Any] | None = None,
+) -> Rig:
+    """Create a ready-to-compile front-view bilateral humanoid Rig."""
+    return Rig(
+        name=name,
+        viewbox=(0.0, 0.0, 240.0, 160.0),
+        dur=dur,
+        samples=24,
+        static_t=0.5,
+        floor_y=floor_y,
+        shadow=shadow,
+        bones=tuple(build_front_humanoid_bones(hip_origin=hip_origin, hand_state=hand_state)),
+        tracks=tuple(tracks or []),
+    )
+
+
 # Re-export gait/movement builders via lazy wrappers to avoid circular imports.
 def build_walk_cycle_rig(**kwargs: Any) -> Rig:
     from .humanoid_gaits import build_walk_cycle_rig as _impl

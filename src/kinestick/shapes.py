@@ -21,6 +21,7 @@ SHAPE_TYPES: frozenset[str] = frozenset(
         "truss",
         "circle",
         "wedge",
+        "arc",
         "polygon",
         "path",
         "group",
@@ -276,6 +277,45 @@ def _render_primitive(shape: dict[str, Any], length: float) -> tuple[str, set[st
         attr, c = _style_attrs(shape, default_role="accent", default_mode="fill")
         used |= c
         el = f'<polygon {attr} points="{pts}"/>'
+        return _wrap_local_transform(el, shape), used
+
+    if stype == "arc":
+        cx = float(shape.get("cx", 0.0))
+        cy = float(shape.get("cy", 0.0))
+        r = float(shape.get("r", 12.0))
+        start_deg = float(shape.get("start_deg", -45.0))
+        end_deg = float(shape.get("end_deg", 45.0))
+        stroke_w = float(shape.get("stroke_width", 2.0))
+        s_rad = math.radians(start_deg)
+        e_rad = math.radians(end_deg)
+        p0x, p0y = cx + r * math.cos(s_rad), cy + r * math.sin(s_rad)
+        p1x, p1y = cx + r * math.cos(e_rad), cy + r * math.sin(e_rad)
+        delta = end_deg - start_deg
+        large_arc = 1 if abs(delta) > 180.0 else 0
+        sweep = 1 if delta >= 0.0 else 0
+        d = (
+            f"M{fmt_num(p0x)} {fmt_num(p0y)}"
+            f"A{fmt_num(r)} {fmt_num(r)} 0 {large_arc} {sweep} "
+            f"{fmt_num(p1x)} {fmt_num(p1y)}"
+        )
+        if shape.get("arrow_head", True):
+            tang = e_rad + (math.pi * 0.5 if delta >= 0.0 else -math.pi * 0.5)
+            head_len = float(shape.get("head_len", 4.5))
+            a1 = tang + math.radians(145.0)
+            a2 = tang - math.radians(145.0)
+            h1x, h1y = p1x + head_len * math.cos(a1), p1y + head_len * math.sin(a1)
+            h2x, h2y = p1x + head_len * math.cos(a2), p1y + head_len * math.sin(a2)
+            d += (
+                f"M{fmt_num(h1x)} {fmt_num(h1y)}"
+                f"L{fmt_num(p1x)} {fmt_num(p1y)}"
+                f"L{fmt_num(h2x)} {fmt_num(h2y)}"
+            )
+        attr, c = _style_attrs(
+            shape, default_role="dim", default_mode="stroke", default_stroke_width=stroke_w
+        )
+        used |= c
+        dash = ' stroke-dasharray="3.5 3.5"' if shape.get("dashed", True) else ""
+        el = f'<path {attr}{dash} d="{d}"/>'
         return _wrap_local_transform(el, shape), used
 
     if stype == "polygon":

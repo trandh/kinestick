@@ -155,9 +155,25 @@ def validate_track(tr: Any, path: str, bone_ids: set[str], prop_ids: set[str]) -
                 raise SpecError("angle must be a finite number", path=f"{kp}.angle")
             if "inherit_rotation" in kf and not isinstance(kf["inherit_rotation"], bool):
                 raise SpecError("inherit_rotation must be a boolean", path=f"{kp}.inherit_rotation")
+    elif ttype == "shadow":
+        _check_keys(tr, frozenset({"type", "keyframes"}), path)
+        kfs = tr.get("keyframes")
+        if not isinstance(kfs, list) or not kfs:
+            raise SpecError("keyframes must be a non-empty array", path=f"{path}.keyframes")
+        for i, kf in enumerate(kfs):
+            kp = f"{path}.keyframes[{i}]"
+            if not isinstance(kf, dict):
+                raise SpecError("Keyframe must be an object", path=kp)
+            _check_keys(kf, frozenset({"t", "cx", "rx", "opacity", "easing"}), kp)
+            _check_kf_t(kf, kp)
+            for k in ("cx", "rx", "opacity"):
+                if k in kf and not _is_number(kf[k]):
+                    raise SpecError(f"{k} must be a finite number", path=f"{kp}.{k}")
+            if "easing" in kf:
+                _check_easing(kf["easing"], f"{kp}.easing")
     else:
         raise SpecError(
-            f"Invalid track type '{ttype}'. Expected fk, ik_2bone, fabrik, effector_state, or prop_attach",
+            f"Invalid track type '{ttype}'. Expected fk, ik_2bone, fabrik, effector_state, prop_attach, floor_pin, or shadow",
             path=f"{path}.type",
         )
 
