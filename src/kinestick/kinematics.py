@@ -321,3 +321,86 @@ def ping_pong(t: float, hold: float = 0.12, asym: float = 0.5) -> float:
     if u >= 1.0 - hold:
         return 1.0
     return ease_in_out((u - hold) / (1.0 - 2.0 * hold))
+
+
+# --- Front-view foreshortening, quad topology & smooth ramps (domain-agnostic 2D geometry) ---
+
+
+def solve_ik_2bone_foreshortened(
+    root: Vec2,
+    target: Vec2,
+    l1: float,
+    l2: float,
+    *,
+    foreshorten: float = 0.0,
+    bend_sign: int = 1,
+    bias_x: float = 0.0,
+) -> tuple[Vec2, Vec2]:
+    """Blend analytical 2-bone IK with front-view orthographic foreshortening.
+
+    When ``foreshorten == 0.0`` this matches :func:`solve_ik_2bone` exactly.
+    As ``foreshorten`` approaches ``1.0``, the middle joint glides toward the
+    direct ``root -> target`` axis (with optional lateral ``bias_x``) so a knee
+    or elbow pointing toward the camera compresses naturally without bowing
+    sideways.
+    """
+    knee_ik, end = solve_ik_2bone(root, target, l1, l2, bend_sign=bend_sign)
+    w = max(0.0, min(1.0, float(foreshorten)))
+    if w <= 0.0:
+        return knee_ik, end
+    ratio = l1 / max(1e-9, l1 + l2)
+    knee_fwd: Vec2 = (
+        lerp(root[0], end[0], ratio) + float(bias_x),
+        lerp(root[1], end[1], ratio),
+    )
+    return lerp2(knee_ik, knee_fwd, w), end
+
+
+def smooth_ramp(value: float, start: float, end: float) -> float:
+    """Clamped linear ramp in ``[0, 1]`` from ``start`` to ``end``.
+
+    Supports both rising (``start < end``) and falling (``start > end``) ranges.
+    Returns ``1.0`` when ``value`` is past ``end`` and ``0.0`` before ``start``.
+    """
+    if math.isclose(start, end, abs_tol=1e-12):
+        return 1.0 if value >= end else 0.0
+    u = (float(value) - float(start)) / (float(end) - float(start))
+    return max(0.0, min(1.0, u))
+
+
+def quad_winding_sign(p0: Vec2, p1: Vec2, p2: Vec2, p3: Vec2) -> float:
+    """Return signed double-area of quad ``(p0, p1, p2, p3)`` (shoelace formula).
+
+    In SVG coordinates (y-down), positive values indicate clockwise winding and
+    negative values indicate counter-clockwise winding. Zero indicates a
+    degenerate or bowtie quad of equal opposite areas.
+    """
+    pts = (p0, p1, p2, p3)
+    area2 = 0.0
+    for i in range(4):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % 4]
+        area2 += x1 * y2 - x2 * y1
+    return area2
+
+
+def _segments_properly_intersect(a: Vec2, b: Vec2, c: Vec2, d: Vec2) -> bool:
+    """Return True if open line segments ``(a, b)`` and ``(c, d)`` strictly cross."""
+    def _cross(o: Vec2, p: Vec2, q: Vec2) -> float:
+        return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])
+
+    d1 = _cross(c, d, a)
+    d2 = _cross(c, d, b)
+    d3 = _cross(a, b, c)
+    d4 = _cross(a, b, d)
+    eps = 1e-9
+    return ((d1 > eps and d2 < -eps) or (d1 < -eps and d2 > eps)) and (
+        (d3 > eps and d4 < -eps) or (d3 < -eps and d4 > eps)
+    )
+
+
+def is_quad_self_intersecting(p0: Vec2, p1: Vec2, p2: Vec2, p3: Vec2) -> bool:
+    """Return True if opposite edges of quad ``(p0, p1, p2, p3)`` cross (bowtie/hourglass)."""
+    return _segments_properly_intersect(p0, p1, p2, p3) or _segments_properly_intersect(
+        p1, p2, p3, p0
+    )

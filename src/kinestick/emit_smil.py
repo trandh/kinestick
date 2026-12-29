@@ -429,3 +429,32 @@ def emit_svg(rig: Rig) -> str:
         f"{static_fallback}"
         "</svg>\n"
     )
+
+
+def format_occlusion_cap(
+    cls: str,
+    polylines: list[list[tuple[float, float]]],
+    opacities: list[float],
+    dur: str,
+) -> str:
+    """Emit a compact opacity-animated SVG ``<path>`` overlay for dynamic z-order.
+
+    Keeps fixed L/R bone DOM slots intact so SMIL never teleports mid-flight,
+    while smoothly painting the foreground limb (or a dim grey tint on the
+    occluded limb) during overlap windows. Returns ``""`` when all opacities
+    are zero.
+    """
+    if not polylines or not opacities or len(polylines) != len(opacities):
+        raise ValueError("polylines and opacities must be non-empty lists of equal length")
+    op_vals = [fmt_num(max(0.0, min(1.0, float(o)))) for o in opacities]
+    if all(v == "0" for v in op_vals):
+        return ""
+    d_vals = [
+        "M " + " L ".join(f"{fmt_num(p[0])} {fmt_num(p[1])}" for p in pts)
+        for pts in polylines
+    ]
+    d_anim = format_animate_tag("d", d_vals, dur)
+    op_anim = format_animate_tag("opacity", op_vals, dur)
+    inner = f"{d_anim}{op_anim}"
+    attrs = f'class="{_xml_escape(cls)}" d="{d_vals[0]}" opacity="{op_vals[0]}"'
+    return f"<path {attrs}>{inner}</path>" if inner else f"<path {attrs}/>"

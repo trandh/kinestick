@@ -42,6 +42,7 @@ __all__ = [
     "get_template_rig",
     "humanoid",
     "humanoid_gaits",
+    "plyo",
     "quadruped",
     "robotics",
 ]

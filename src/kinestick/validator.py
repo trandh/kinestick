@@ -549,3 +549,49 @@ def validate_svg(
         )
 
     return diags
+
+
+def validate_quad(
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    p3: tuple[float, float],
+    *,
+    label: str = "quad",
+    expected_sign: float | None = None,
+) -> list[Diagnostic]:
+    """Validate that a 4-corner quad is neither self-intersecting nor inverted.
+
+    Catches swapped corner arguments (for example passing ``(bl, br, tr, tl)``
+    or ``(bl, br, tl, tr)`` into a front-view torso helper) that silently emit
+    twisted bowtie or hourglass silhouettes.
+    """
+    from .kinematics import is_quad_self_intersecting, quad_winding_sign
+
+    diags: list[Diagnostic] = []
+    if is_quad_self_intersecting(p0, p1, p2, p3):
+        diags.append(
+            Diagnostic(
+                code="QUAD_TWISTED",
+                severity="error",
+                bone=label,
+                t=None,
+                detail=f"{label} edges self-intersect (bowtie/hourglass corner order).",
+                hint="Pass quad corners in consistent perimeter order, e.g. (top_left, top_right, bottom_right, bottom_left).",
+            )
+        )
+        return diags
+
+    area2 = quad_winding_sign(p0, p1, p2, p3)
+    if expected_sign is not None and area2 * expected_sign < 0.0:
+        diags.append(
+            Diagnostic(
+                code="QUAD_INVERTED",
+                severity="error",
+                bone=label,
+                t=None,
+                detail=f"{label} winding sign ({area2:.1f}) is opposite of expected ({expected_sign:.1f}).",
+                hint="Check that top/bottom or left/right corner pairs were not swapped.",
+            )
+        )
+    return diags

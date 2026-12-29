@@ -29,8 +29,11 @@ dev = [
     "ruff>=0.6",
     "jsonschema>=4.20",
 ]
-# Optional PNG rasterizer for contact-sheet previews (install separately if desired):
-# preview = ["cairosvg>=2.7"]
+# Optional PNG rasterizer / reference-GIF overlay helpers (runtime dependencies remain empty).
+preview = [
+    "cairosvg>=2.7",
+    "pillow>=10.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/trandh/kinestick"
