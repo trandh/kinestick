@@ -425,11 +425,20 @@ def validate_svg(
     *,
     max_bytes: int = DEFAULT_MAX_BYTES,
     floor_tol: float = DEFAULT_FLOOR_TOL,
+    current_samples: int | None = None,
 ) -> list[Diagnostic]:
     """Validate serialized SVG XML well-formedness, SMIL rules, static fallback, and byte budget."""
     diags: list[Diagnostic] = []
     byte_size = len(svg_text.encode("utf-8"))
     if byte_size > max_bytes:
+        hint = "Lower `samples`, simplify custom paths, or pass a higher `--max-bytes`."
+        if current_samples is not None and current_samples > 0:
+            suggested = suggest_samples_for_budget(byte_size, max_bytes, current_samples)
+            if suggested is not None:
+                hint = (
+                    f"Try lowering `samples` from {current_samples} to {suggested}, "
+                    "simplify custom paths, or pass a higher `--max-bytes`."
+                )
         diags.append(
             Diagnostic(
                 code="FILE_SIZE_BUDGET",
@@ -437,7 +446,7 @@ def validate_svg(
                 bone=None,
                 t=None,
                 detail=f"SVG size {byte_size} bytes exceeds budget of {max_bytes} bytes.",
-                hint="Lower `samples`, simplify custom paths, or pass a higher `--max-bytes`.",
+                hint=hint,
             )
         )
 
@@ -595,3 +604,101 @@ def validate_quad(
             )
         )
     return diags
+
+
+def suggest_samples_for_budget(
+    svg_bytes: int,
+    budget_bytes: int,
+    current_samples: int,
+    *,
+    overhead_bytes: int = 1800,
+    min_samples: int = 6,
+) -> int | None:
+    """Estimate the largest sample count expected to fit within ``budget_bytes``.
+
+    Models total size as ``overhead_bytes + k * current_samples`` and returns a
+    conservative integer estimate in ``[min_samples, current_samples - 1]``, or
+    ``None`` if the SVG already fits or cannot fit even at ``min_samples``.
+    """
+    if svg_bytes <= budget_bytes or current_samples <= min_samples:
+        return None
+    anim_bytes = max(0, svg_bytes - overhead_bytes)
+    target_anim = budget_bytes - overhead_bytes
+    if anim_bytes <= 0 or target_anim <= 0:
+        return None
+    bytes_per_sample = anim_bytes / current_samples
+    est = int(target_anim // bytes_per_sample)
+    if est < min_samples:
+        return None
+    return min(current_samples - 1, est)
+
+
+def validate_cap_alignment(
+    joint_pos: float,
+    surface_pos: float,
+    *,
+    limb_stroke_w: float,
+    body_stroke_w: float = 0.0,
+    label: str = "limb",
+    tol: float = 0.25,
+    up_sign: float = -1.0,
+) -> list[Diagnostic]:
+    """Warn when a round-capped limb root protrudes beyond its parent body edge.
+
+    In SVG y-down coordinates (``up_sign=-1.0``), checks whether the outer limb cap
+    at ``joint_pos + up_sign * limb_stroke_w / 2`` extends past the body outer edge
+    at ``surface_pos + up_sign * body_stroke_w / 2`` by more than ``tol``.
+    """
+    from .kinematics import flush_cap_offset
+
+    direction = -1.0 if up_sign < 0.0 else 1.0
+    limb_edge = float(joint_pos) + direction * 0.5 * float(limb_stroke_w)
+    body_edge = float(surface_pos) + direction * 0.5 * float(body_stroke_w)
+    protrusion = (limb_edge - body_edge) * direction
+    if protrusion <= tol:
+        return []
+    needed = flush_cap_offset(limb_stroke_w, body_stroke_w)
+    return [
+        Diagnostic(
+            code="CAP_PROTRUSION",
+            severity="warning",
+            bone=label,
+            t=None,
+            detail=(
+                f"{label} stroke cap protrudes {protrusion:.2f}px past body edge "
+                f"(limb_w={limb_stroke_w:.1f}, body_w={body_stroke_w:.1f})."
+            ),
+            hint=f"Offset body edge outward by {needed:.2f}px from the joint center (via flush_cap_offset).",
+        )
+    ]
+
+
+def validate_chain_slack(
+    root: tuple[float, float],
+    target: tuple[float, float],
+    l1: float,
+    l2: float,
+    *,
+    label: str = "chain",
+    max_slack: float = 0.5,
+) -> list[Diagnostic]:
+    """Warn when a 2-bone chain has excessive unused reach (accidental bending/slack).
+
+    Useful for validating straight-limb reference poses where ``dist(root, target)``
+    should match ``l1 + l2`` (e.g., planted stance legs or locked-out arms).
+    """
+    reach = float(l1) + float(l2)
+    span = math.hypot(float(target[0]) - float(root[0]), float(target[1]) - float(root[1]))
+    slack = reach - span
+    if slack <= max_slack:
+        return []
+    return [
+        Diagnostic(
+            code="CHAIN_SLACK",
+            severity="warning",
+            bone=label,
+            t=None,
+            detail=f"{label} has {slack:.2f}px slack (reach={reach:.2f}, span={span:.2f}).",
+            hint="Align root height with solve_root_y_for_reach() or verify bone lengths match the pose.",
+        )
+    ]

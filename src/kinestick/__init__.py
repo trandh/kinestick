@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from .emit_smil import emit_svg
 from .kinematics import (
+    arc_lerp2,
     dist,
     fk,
+    flush_cap_offset,
     is_quad_self_intersecting,
+    lead_lag,
     lerp,
     lerp2,
     quad_winding_sign,
@@ -14,11 +17,20 @@ from .kinematics import (
     solve_fabrik,
     solve_ik_2bone,
     solve_ik_2bone_foreshortened,
+    solve_root_y_for_reach,
     unwrap_angles,
 )
 from .rig import Bone, EndEffectorState, Prop, Rig, Track
 from .spec import SpecError, load_spec, rig_to_spec, spec_to_rig, validate_spec
-from .validator import Diagnostic, validate_quad, validate_rig, validate_svg
+from .validator import (
+    Diagnostic,
+    suggest_samples_for_budget,
+    validate_cap_alignment,
+    validate_chain_slack,
+    validate_quad,
+    validate_rig,
+    validate_svg,
+)
 
 __version__ = "0.1.0"
 
@@ -31,10 +43,13 @@ __all__ = [
     "Rig",
     "SpecError",
     "Track",
+    "arc_lerp2",
     "dist",
     "emit_svg",
     "fk",
+    "flush_cap_offset",
     "is_quad_self_intersecting",
+    "lead_lag",
     "quad_winding_sign",
     "smooth_ramp",
     "lerp",
@@ -44,8 +59,12 @@ __all__ = [
     "solve_fabrik",
     "solve_ik_2bone",
     "solve_ik_2bone_foreshortened",
+    "solve_root_y_for_reach",
     "spec_to_rig",
+    "suggest_samples_for_budget",
     "unwrap_angles",
+    "validate_cap_alignment",
+    "validate_chain_slack",
     "validate_quad",
     "validate_rig",
     "validate_spec",

@@ -404,3 +404,75 @@ def is_quad_self_intersecting(p0: Vec2, p1: Vec2, p2: Vec2, p3: Vec2) -> bool:
     return _segments_properly_intersect(p0, p1, p2, p3) or _segments_properly_intersect(
         p1, p2, p3, p0
     )
+
+
+# --- Locked-reach root solving, smooth lead-lag phases & stepping arcs ---
+
+
+def solve_root_y_for_reach(
+    root_x: float,
+    target: Vec2,
+    total_length: float,
+    *,
+    up_sign: float = -1.0,
+    min_dy: float = 0.0,
+) -> float:
+    """Solve root vertical coordinate so ``dist((root_x, root_y), target) == total_length``.
+
+    Useful for keeping a planted straight limb taut with zero slack while a root
+    translates laterally (e.g., hip/pelvis height driven by an extended stance leg).
+    When horizontal span exceeds ``total_length``, vertical offset clamps to ``min_dy``.
+    ``up_sign=-1.0`` selects the higher point in SVG y-down coordinates.
+    """
+    if total_length < 0.0:
+        raise ValueError("total_length must be non-negative")
+    dx = abs(float(target[0]) - float(root_x))
+    rem_sq = total_length * total_length - dx * dx
+    dy = math.sqrt(rem_sq) if rem_sq > 0.0 else 0.0
+    dy = max(float(min_dy), dy)
+    direction = -1.0 if up_sign < 0.0 else 1.0
+    return float(target[1]) + direction * dy
+
+
+def lead_lag(p: float, *, power: float = 2.0) -> tuple[float, float]:
+    """Return a C1-smooth staggered ``(lead, lag)`` pair for progress ``p`` in ``[0, 1]``.
+
+    ``lead = 1 - (1 - u)^power`` advances ahead of ``lag = u^power`` with zero
+    piecewise hitches, matching both endpoints ``(0, 0)`` and ``(1, 1)``.
+    Useful for continuous overlapping actions (step before drop, reach before pull).
+    """
+    if power < 1.0:
+        raise ValueError("power must be >= 1.0")
+    u = max(0.0, min(1.0, float(p)))
+    lead = 1.0 - (1.0 - u) ** power
+    lag = u**power
+    return lead, lag
+
+
+def arc_lerp2(
+    start: Vec2,
+    end: Vec2,
+    t: float,
+    *,
+    height: float = 0.0,
+    up_sign: float = -1.0,
+) -> Vec2:
+    """Interpolate from ``start`` to ``end`` with a smooth sinusoidal vertical lift.
+
+    Adds ``height * sin(pi * u)`` along the vertical axis (``up_sign=-1.0`` lifts
+    upward in SVG y-down coordinates), keeping both endpoints pinned at ``u=0`` and ``u=1``.
+    """
+    u = max(0.0, min(1.0, float(t)))
+    base = lerp2(start, end, u)
+    direction = -1.0 if up_sign < 0.0 else 1.0
+    lift = float(height) * math.sin(math.pi * u)
+    return (base[0], base[1] + direction * lift)
+
+
+def flush_cap_offset(limb_stroke_w: float, body_stroke_w: float = 0.0) -> float:
+    """Return the offset needed so a round-capped limb stroke sits flush with a body edge.
+
+    Equals ``max(0.0, 0.5 * (limb_stroke_w - body_stroke_w))`` — the exact distance a
+    round endcap of width ``limb_stroke_w`` protrudes beyond a body stroke of width ``body_stroke_w``.
+    """
+    return max(0.0, 0.5 * (float(limb_stroke_w) - float(body_stroke_w)))
