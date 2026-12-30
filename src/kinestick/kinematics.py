@@ -476,3 +476,57 @@ def flush_cap_offset(limb_stroke_w: float, body_stroke_w: float = 0.0) -> float:
     round endcap of width ``limb_stroke_w`` protrudes beyond a body stroke of width ``body_stroke_w``.
     """
     return max(0.0, 0.5 * (float(limb_stroke_w) - float(body_stroke_w)))
+
+
+def ease_accelerate(t: float, *, power: float = 1.35) -> float:
+    """Accelerating ease curve ``u^power`` that builds velocity into ``t=1``.
+
+    Useful for explosive takeoff / push-off phases leading into a jump or launch.
+    """
+    if power < 1.0:
+        raise ValueError("power must be >= 1.0")
+    u = max(0.0, min(1.0, float(t)))
+    return u**power
+
+
+def ease_fast_out(t: float, *, power: float = 1.5) -> float:
+    """Decelerating projectile ease curve ``1 - (1 - u)^power`` with max velocity at ``t=0``.
+
+    Eliminates the mid-air stall caused by ``ease_in_out`` right after takeoff.
+    """
+    if power < 1.0:
+        raise ValueError("power must be >= 1.0")
+    u = max(0.0, min(1.0, float(t)))
+    return 1.0 - (1.0 - u) ** power
+
+
+def step_off_edge(
+    start: Vec2,
+    end: Vec2,
+    t: float,
+    *,
+    edge_x: float,
+    clear_margin: float = 10.0,
+    lift_height: float = 4.0,
+    clear_fraction: float = 0.55,
+    up_sign: float = -1.0,
+) -> Vec2:
+    """Move from ``start`` to ``end`` by clearing horizontally past ``edge_x`` before dropping.
+
+    Prevents an end effector from clipping diagonally through the top corner of a box or
+    ledge. Clears toward the side of ``edge_x`` containing ``end[0]`` while staying above
+    ``start[1]`` during the horizontal clearance phase, then drops smoothly to ``end``.
+    """
+    if not (0.0 < clear_fraction < 1.0):
+        raise ValueError("clear_fraction must be strictly between 0 and 1")
+    u = max(0.0, min(1.0, float(t)))
+    sign_x = -1.0 if end[0] < edge_x else 1.0
+    clear_x = float(edge_x) + sign_x * abs(float(clear_margin))
+    direction_y = -1.0 if up_sign < 0.0 else 1.0
+    if u < clear_fraction:
+        s = u / clear_fraction
+        x = lerp(start[0], clear_x, s)
+        y = start[1] + direction_y * float(lift_height) * math.sin(math.pi * s)
+        return (x, y)
+    s = (u - clear_fraction) / (1.0 - clear_fraction)
+    return (lerp(clear_x, end[0], s), lerp(start[1], end[1], s))

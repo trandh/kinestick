@@ -6,6 +6,8 @@ from .emit_smil import emit_svg
 from .kinematics import (
     arc_lerp2,
     dist,
+    ease_accelerate,
+    ease_fast_out,
     fk,
     flush_cap_offset,
     is_quad_self_intersecting,
@@ -18,6 +20,7 @@ from .kinematics import (
     solve_ik_2bone,
     solve_ik_2bone_foreshortened,
     solve_root_y_for_reach,
+    step_off_edge,
     unwrap_angles,
 )
 from .rig import Bone, EndEffectorState, Prop, Rig, Track
@@ -45,6 +48,8 @@ __all__ = [
     "Track",
     "arc_lerp2",
     "dist",
+    "ease_accelerate",
+    "ease_fast_out",
     "emit_svg",
     "fk",
     "flush_cap_offset",
@@ -61,6 +66,7 @@ __all__ = [
     "solve_ik_2bone_foreshortened",
     "solve_root_y_for_reach",
     "spec_to_rig",
+    "step_off_edge",
     "suggest_samples_for_budget",
     "unwrap_angles",
     "validate_cap_alignment",
